@@ -1,28 +1,24 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>רישום דומיין</title></head><body>
-<h2>רישום הדומיין בטסלה</h2>
-<p>הדבק את ה-Client Secret ולחץ רשום. הסוד נשלח רק לטסלה ולא נשמר.</p>
+<h2>רישום הדומיין בטסלה, ניסיון 2</h2>
+<p>הדבק את ה-Client Secret ולחץ רשום.</p>
 <input id="s" type="password" style="width:90%" autocomplete="off">
 <button id="b">רשום</button>
 <pre id="out"></pre>
 <script>
 document.getElementById('b').onclick = async () => {
-  const secret = document.getElementById('s').value.trim();
-  const out = document.getElementById('out');
-  out.textContent = 'עובד...';
-  let lines = [];
+  const secret=document.getElementById('s').value.trim();
+  const out=document.getElementById('out'); let lines=[];
   for (const region of ['eu','na']) {
     try {
-      const body = new URLSearchParams({grant_type:'client_credentials',client_id:'f9c43bb6-a080-440c-90a0-33be821c5b85',client_secret:secret,audience:'https://fleet-api.prd.'+region+'.vn.cloud.tesla.com',scope:'openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds'});
-      const r1 = await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
-      const t1 = await r1.text();
+      const body=new URLSearchParams({grant_type:'client_credentials',client_id:'f9c43bb6-a080-440c-90a0-33be821c5b85',client_secret:secret,audience:'https://fleet-api.prd.'+region+'.vn.cloud.tesla.com',scope:'openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds'});
+      const r1=await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
       lines.push(region+' token: '+r1.status);
-      if (!r1.ok) { lines.push(t1.slice(0,300)); continue; }
-      const tok = JSON.parse(t1).access_token;
-      const r2 = await fetch('https://fleet-api.prd.'+region+'.vn.cloud.tesla.com/api/1/partner_accounts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({domain:'shimoni1-maker.github.io'})});
-      lines.push(region+' register: '+r2.status+' '+(await r2.text()).slice(0,300));
-    } catch(e) { lines.push(region+' error: '+e.message); }
-    out.textContent = lines.join('\n');
+      const tok=(await r1.json()).access_token;
+      const r2=await fetch('https://fleet-api.prd.'+region+'.vn.cloud.tesla.com/api/1/partner_accounts',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain','Authorization':'Bearer '+tok},body:JSON.stringify({domain:'shimoni1-maker.github.io'})});
+      lines.push(region+' register sent (opaque): '+r2.type);
+    } catch(e){ lines.push(region+' error: '+e.message); }
+    out.textContent=lines.join('\n');
   }
-  out.textContent = lines.join('\n') + '\nסיום. צלם את המסך ושלח לאליסף\'ס Muse.';
+  out.textContent=lines.join('\n')+'\nסיום. צלם ושלח.';
 };
 </script></body></html>
