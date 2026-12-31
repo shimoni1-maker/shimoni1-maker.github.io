@@ -1,0 +1,23 @@
+name: Register Tesla partner domain
+on:
+  workflow_dispatch:
+    inputs:
+      client_secret:
+        description: Tesla Client Secret
+        required: true
+        type: string
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Register domain in EU and NA
+        env:
+          SECRET: ${{ inputs.client_secret }}
+        run: |
+          echo "::add-mask::$SECRET"
+          for region in eu na; do
+            token=$(curl -s -X POST https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token -H 'Content-Type: application/x-www-form-urlencoded' --data-urlencode grant_type=client_credentials --data-urlencode client_id=f9c43bb6-a080-440c-90a0-33be821c5b85 --data-urlencode client_secret="$SECRET" --data-urlencode audience="https://fleet-api.prd.$region.vn.cloud.tesla.com" --data-urlencode 'scope=openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds' | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
+            echo "::add-mask::$token"
+            echo "$region register:"
+            curl -s -w '\nHTTP %{http_code}\n' -X POST "https://fleet-api.prd.$region.vn.cloud.tesla.com/api/1/partner_accounts" -H 'Content-Type: application/json' -H "Authorization: Bearer $token" -d '{"domain":"shimoni1-maker.github.io"}'
+          done
